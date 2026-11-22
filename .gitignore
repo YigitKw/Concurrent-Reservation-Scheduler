@@ -1,0 +1,20 @@
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+.vscode/
+graphify-out/
+rapor/
+*.aux
+*.log
+*.out
+*.synctex.gz
+.DS_Store
+Thumbs.db
+sonuclar.jsonl
+sonuclar_*.jsonl
+gunluk.jsonl
+gunluk_*.jsonl
+240201025.txt
+yazlab1_25_26_proje_2 (2).pdf

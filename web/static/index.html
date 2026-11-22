@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kayıt Haftası Rezervasyon Sunucusu | İşlem Zamanlama ve Eşzamanlılık</title>
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+<body>
+  <header class="ust-cubuk">
+    <div class="ust-sol">
+      <button id="btn-kenar-cubugu" class="dugme-ikon kenar-tetik" type="button" title="Kenar çubuğunu aç / kapat (Ctrl+B)" aria-label="Kenar çubuğunu aç veya kapat" aria-expanded="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+      <div class="marka">
+        <div class="marka-ikon" aria-hidden="true">KH</div>
+        <h1 class="marka-baslik">Kayıt Haftası Sunucusu</h1>
+      </div>
+    </div>
+
+    <div class="kontrol-grubu">
+      <label class="kontrol-etiket" for="senaryo-sec">Senaryo</label>
+      <select id="senaryo-sec" class="secici" title="Hazır test senaryosu seçin"></select>
+      <button id="btn-dosya-panel" class="dugme ikincil" type="button" title="Başlangıç ve talep dosyalarını görüntüle, düzenle veya dosyadan yükle">
+        Dosya <span id="rozet-talep-sayisi" class="rozet-mini">8</span>
+      </button>
+    </div>
+
+    <div class="kontrol-grubu" role="group" aria-label="Zamanlama Politikası">
+      <span class="kontrol-etiket">Politika</span>
+      <div class="segment-grup" id="politika-grup">
+        <button type="button" class="segment" data-politika="FCFS">FCFS</button>
+        <button type="button" class="segment" data-politika="SJF">SJF</button>
+        <button type="button" class="segment" data-politika="ONCELIK">ONCELIK</button>
+        <button type="button" class="segment aktif" data-politika="RR">RR</button>
+      </div>
+    </div>
+
+    <div class="parametre-seridi">
+      <div class="stepper-kutu" title="İşçi sayısı (1-256)">
+        <label for="param-isci">İşçi</label>
+        <div class="stepper">
+          <button type="button" data-hedef="param-isci" data-adim="-1">-</button>
+          <input id="param-isci" type="number" min="1" max="256" step="1" value="2" />
+          <button type="button" data-hedef="param-isci" data-adim="1">+</button>
+        </div>
+      </div>
+
+      <div class="stepper-kutu" title="Bağlam değişimi süresi (ms, 0 veya daha büyük)">
+        <label for="param-baglam">Bağlam <small>ms</small></label>
+        <div class="stepper">
+          <button type="button" data-hedef="param-baglam" data-adim="-1">-</button>
+          <input id="param-baglam" type="number" min="0" max="10000000" step="1" value="5" />
+          <button type="button" data-hedef="param-baglam" data-adim="1">+</button>
+        </div>
+      </div>
+
+      <div class="stepper-kutu" id="kutu-kuantum" title="RR politikasında kuantum süresi (ms, en az 1)">
+        <label for="param-kuantum">Kuantum <small>ms</small></label>
+        <div class="stepper">
+          <button type="button" data-hedef="param-kuantum" data-adim="-5">-</button>
+          <input id="param-kuantum" type="number" min="1" max="10000000" step="1" value="20" />
+          <button type="button" data-hedef="param-kuantum" data-adim="5">+</button>
+        </div>
+      </div>
+
+      <div class="stepper-kutu gizli" id="kutu-yaslanma" title="ONCELIK politikasında önceliği 1 artıran bekleme süresi (ms, en az 1)">
+        <label for="param-yaslanma">Yaşlanma <small>ms</small></label>
+        <div class="stepper">
+          <button type="button" data-hedef="param-yaslanma" data-adim="-10">-</button>
+          <input id="param-yaslanma" type="number" min="1" max="10000000" step="5" value="50" />
+          <button type="button" data-hedef="param-yaslanma" data-adim="10">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="eylem-grubu">
+      <button id="btn-simule" class="dugme birincil" type="button">Simüle Et</button>
+      <button id="btn-tema-degistir" class="tema-anahtar" type="button" role="switch" aria-checked="false" aria-label="Karanlık mod anahtarı" title="Açık / Karanlık tema değiştir">
+        <span class="tema-anahtar-iz">
+          <svg class="tema-ikon gunes" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.5"></circle>
+            <line x1="12" y1="2" x2="12" y2="4.5"></line>
+            <line x1="12" y1="19.5" x2="12" y2="22"></line>
+            <line x1="4.93" y1="4.93" x2="6.7" y2="6.7"></line>
+            <line x1="17.3" y1="17.3" x2="19.07" y2="19.07"></line>
+            <line x1="2" y1="12" x2="4.5" y2="12"></line>
+            <line x1="19.5" y1="12" x2="22" y2="12"></line>
+            <line x1="4.93" y1="19.07" x2="6.7" y2="17.3"></line>
+            <line x1="17.3" y1="6.7" x2="19.07" y2="4.93"></line>
+          </svg>
+          <svg class="tema-ikon ay" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path>
+          </svg>
+          <span class="tema-anahtar-top"></span>
+        </span>
+        <span id="tema-etiket" class="tema-etiket">Açık</span>
+      </button>
+    </div>
+  </header>
+
+  <section class="kpi-seridi" aria-label="Simülasyon Özeti">
+    <div class="kpi-rozet-grup">
+      <div class="kpi-oge">
+        <span class="kpi-etiket">Süre:</span>
+        <strong class="kpi-deger"><span id="kpi-toplam-sure">0</span> <small>ms</small></strong>
+      </div>
+      <span class="kpi-ayirici">|</span>
+      <div class="kpi-oge">
+        <span class="kpi-etiket">Toplam Bekleme:</span>
+        <strong class="kpi-deger"><span id="kpi-toplam-bekleme">0</span> <small>ms</small></strong>
+      </div>
+      <span class="kpi-ayirici">|</span>
+      <div class="kpi-oge">
+        <span class="kpi-etiket">En Uzun:</span>
+        <strong class="kpi-deger"><span id="kpi-en-uzun-bekleme">0</span> <small>ms</small></strong>
+      </div>
+      <span class="kpi-ayirici">|</span>
+      <div class="kpi-oge">
+        <span class="kpi-etiket">Bağlam:</span>
+        <strong class="kpi-deger" id="kpi-baglam">0</strong>
+      </div>
+      <span class="kpi-ayirici">|</span>
+      <div class="kpi-oge tamam-oge">
+        <span class="kpi-etiket">Kabul:</span>
+        <strong class="kpi-deger" id="kpi-tamam">0</strong>
+      </div>
+      <span class="kpi-ayirici">|</span>
+      <div class="kpi-oge red-oge">
+        <span class="kpi-etiket">Red:</span>
+        <strong class="kpi-deger" id="kpi-red">0</strong>
+      </div>
+    </div>
+
+    <div class="kpi-durum-kutu">
+      <div id="durum-bildirim" class="durum-bildirim">Hazır</div>
+      <div class="kpi-eylemler">
+        <button id="btn-jsonl-indir" class="dugme-mini" type="button" title="Üretilen sonuclar.jsonl dosyasını indir">sonuclar.jsonl İndir</button>
+        <button id="btn-jsonl-kopyala" class="dugme-mini" type="button" title="JSONL çıktısını panoya kopyala">Kopyala</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="calisma-alani">
+    <aside id="sol-menu" class="sol-menu" aria-label="Çalışma Görünümleri">
+      <div class="menu-baslik">GÖRÜNÜMLER <small>Ctrl+B</small></div>
+      <nav class="menu-nav">
+        <button type="button" class="menu-oge aktif" data-gorunum="gorunum-simulasyon" id="btn-menu-simulasyon" title="Simülasyon, İşçi Zaman Çizelgesi, t Anı Durumu ve Talep Tablosu">
+          <svg class="menu-ikon" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="4" rx="1"></rect>
+            <rect x="3" y="10" width="12" height="4" rx="1"></rect>
+            <rect x="3" y="16" width="15" height="4" rx="1"></rect>
+          </svg>
+          <span class="menu-metin">Simülasyon</span>
+          <span id="sekme-rozet-talep" class="rozet-mini">8</span>
+        </button>
+
+        <button type="button" class="menu-oge" data-gorunum="gorunum-karsilastir" id="btn-karsilastir" title="4 Politika Karşılaştırması (FCFS, SJF, ONCELIK, RR)">
+          <svg class="menu-ikon" viewBox="0 0 24 24" aria-hidden="true">
+            <line x1="18" y1="20" x2="18" y2="10"></line>
+            <line x1="12" y1="20" x2="12" y2="4"></line>
+            <line x1="6" y1="20" x2="6" y2="14"></line>
+          </svg>
+          <span class="menu-metin">Politikalar</span>
+          <span id="sekme-rozet-degisen" class="rozet-mini vurgu" title="Politikaya göre sonucu değişen talep sayısı">4</span>
+        </button>
+
+        <button type="button" class="menu-oge" data-gorunum="gorunum-canli" id="btn-canli-gec" title="Canlı Mod (K9) Eşzamanlı İş Parçacıkları ve Replay Doğrulama">
+          <svg class="menu-ikon" viewBox="0 0 24 24" aria-hidden="true">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+          <span class="menu-metin">Canlı Mod</span>
+          <span id="sekme-rozet-canli" class="rozet-mini">Hazır</span>
+        </button>
+      </nav>
+    </aside>
+
+    <main class="icerik-alani">
+      <div id="gorunum-simulasyon" class="gorunum aktif">
+        <div class="sim-ust-izgara">
+          <section class="panel cizelge-panel">
+            <div class="panel-baslik">
+              <div class="panel-baslik-sol">
+                <h2>İşçi Zaman Çizelgesi</h2>
+                <div class="cizelge-lejant">
+                  <span class="lejant-oge"><i class="lejant-kutu calisma"></i> Çalışma</span>
+                  <span class="lejant-oge"><i class="lejant-kutu baglam"></i> Bağlam</span>
+                  <span class="lejant-oge"><span class="durum-rozet tamam">✓</span> Kabul</span>
+                  <span class="lejant-oge"><span class="durum-rozet red">✗</span> Red</span>
+                </div>
+              </div>
+
+              <div class="cizelge-araclar">
+                <span id="secili-talep-etiket" class="secili-talep-etiket gizli"></span>
+                <button id="btn-vurgulama-temizle" class="dugme-mini gizli" type="button">Filtreyi Kaldır</button>
+                <button id="btn-zoom-in" class="dugme-mini dugme-ikon" type="button" title="Yakınlaştır" aria-label="Yakınlaştır">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="10.5" cy="10.5" r="7"></circle>
+                    <line x1="15.6" y1="15.6" x2="21" y2="21"></line>
+                    <line x1="7.5" y1="10.5" x2="13.5" y2="10.5"></line>
+                    <line x1="10.5" y1="7.5" x2="10.5" y2="13.5"></line>
+                  </svg>
+                </button>
+                <button id="btn-zoom-out" class="dugme-mini dugme-ikon" type="button" title="Uzaklaştır" aria-label="Uzaklaştır">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="10.5" cy="10.5" r="7"></circle>
+                    <line x1="15.6" y1="15.6" x2="21" y2="21"></line>
+                    <line x1="7.5" y1="10.5" x2="13.5" y2="10.5"></line>
+                  </svg>
+                </button>
+                <button id="btn-zoom-reset" class="dugme-mini dugme-ikon" type="button" title="Tüm Süreyi Ekrana Sığdır" aria-label="Sığdır">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <polyline points="4 9 9 9 9 4"></polyline>
+                    <polyline points="20 9 15 9 15 4"></polyline>
+                    <polyline points="4 15 9 15 9 20"></polyline>
+                    <polyline points="20 15 15 15 15 20"></polyline>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="gezinme-cubugu-ust">
+              <div class="gezinme-dugmeler">
+                <button id="btn-ilk-an" class="dugme-mini" type="button" title="t = 0 ms anına git">0 ms</button>
+                <button id="btn-onceki-olay" class="dugme-mini vurgu-mini" type="button" title="Bir önceki olay anına git">Önceki</button>
+                <button id="btn-adim-geri" class="dugme-mini" type="button" title="1 ms geri">-1</button>
+              </div>
+
+              <div class="slider-kapsam">
+                <input id="zaman-slider" type="range" min="0" max="105" step="1" value="105" aria-label="Milisaniye zaman seçici" />
+                <div class="olay-isaretleri" id="olay-isaretleri"></div>
+              </div>
+
+              <div class="gezinme-dugmeler">
+                <button id="btn-adim-ileri" class="dugme-mini" type="button" title="1 ms ileri">+1</button>
+                <button id="btn-sonraki-olay" class="dugme-mini vurgu-mini" type="button" title="Bir sonraki olay anına git">Sonraki</button>
+                <button id="btn-son-an" class="dugme-mini" type="button" title="Son bitiş anına git">Son</button>
+              </div>
+
+              <div class="an-gosterge" title="Seçili zaman anı / Toplam süre">
+                <strong>t = <span id="etiket-secili-t">105</span> / <span id="etiket-toplam-t">105</span> ms</strong>
+                <small id="etiket-olay-t">(Olay: 105ms)</small>
+              </div>
+            </div>
+
+            <div class="cizelge-sarmal" id="cizelge-sarmal">
+              <canvas id="zaman-cizelgesi"></canvas>
+              <div id="cizelge-tooltip" class="cizelge-tooltip gizli" role="tooltip"></div>
+            </div>
+          </section>
+
+          <aside class="panel an-panel">
+            <div class="panel-baslik">
+              <h2>t = <span id="an-baslik-t">105</span> ms Durumu</h2>
+              <div class="sag-panel-kontroller">
+                <span class="an-ozet-rozet" id="an-ozet-rozet">Biten: 8 / Bekleyen: 0</span>
+                <div class="segment-grup-kucuk" id="sag-panel-mod" role="tablist">
+                  <button type="button" class="segment-kucuk aktif" data-sag-mod="anlik" role="tab">Anlık Durum</button>
+                  <button type="button" class="segment-kucuk" data-sag-mod="k2" role="tab">
+                    K2 Adımları <span id="sekme-rozet-olay" class="rozet-mini">0</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div id="sag-icerik-anlik" class="an-icerik">
+              <div class="an-bolum">
+                <div class="an-bolum-baslik">
+                  <h3>İşçi Durumları</h3>
+                  <small>Bağlam değişimi veya çalışma aşaması</small>
+                </div>
+                <div id="an-isciler" class="isci-kart-izgara"></div>
+              </div>
+
+              <div class="an-bolum">
+                <div class="an-bolum-baslik">
+                  <h3>Hazır Kuyruk <span id="an-kuyruk-sayi" class="rozet-mini">0</span></h3>
+                  <small id="an-kuyruk-aciklama">Politika seçim sırasıyla</small>
+                </div>
+                <div id="an-kuyruk" class="kuyruk-liste"></div>
+              </div>
+
+              <div class="an-bolum">
+                <div class="an-bolum-baslik">
+                  <h3>Slot Sahipliği ve Kotalar</h3>
+                  <small>K5: Etkiler yalnızca bitiş anında uygulanır</small>
+                </div>
+                <div id="an-sahiplik" class="sahiplik-matris"></div>
+                <div id="an-kotalar" class="kota-seridi"></div>
+              </div>
+            </div>
+
+            <div id="sag-icerik-k2" class="an-icerik gizli">
+              <div id="k2-secili-ozet" class="k2-secili-ozet"></div>
+              <div class="tablo-sarmal k2-tablo-sarmal">
+                <table class="veri-tablosu k2-tablosu">
+                  <thead>
+                    <tr>
+                      <th class="sayi">t (ms)</th>
+                      <th>1. Biten / Ayrılan</th>
+                      <th>2. Gelen</th>
+                      <th>3. RR Dönen</th>
+                      <th>4. Atanan</th>
+                      <th class="sayi">Kuyruk</th>
+                    </tr>
+                  </thead>
+                  <tbody id="olaylar-tablo-govde"></tbody>
+                </table>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <section class="panel tablo-panel">
+          <div class="panel-baslik panel-baslik-ince">
+            <div class="panel-baslik-sol">
+              <h2>Talep Tablosu <span id="tablo-baslik-adet" class="rozet-mini">8 talep</span></h2>
+              <span class="ipucu-metin">Satıra tıklayarak zaman çizelgesinde parçalarını vurgulayın; sütun başlıklarıyla sıralayın.</span>
+            </div>
+            <button id="btn-tablo-dosya" class="dugme-mini vurgu-mini" type="button">Başlangıç / JSON Belgesini Gör</button>
+          </div>
+
+          <div class="tablo-sarmal">
+            <table class="veri-tablosu" id="talep-tablosu">
+              <thead>
+                <tr>
+                  <th data-sutun="no" class="siralanabilir aktif-sirala">No<svg class="siralama-ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="7.5" y1="16.5" x2="7.5" y2="7.5"></line><polyline points="5 10 7.5 7.5 10 10"></polyline><line x1="12" y1="8.5" x2="15" y2="8.5"></line><line x1="12" y1="12" x2="17" y2="12"></line><line x1="12" y1="15.5" x2="19" y2="15.5"></line></svg></th>
+                  <th data-sutun="kullanici" class="siralanabilir">Kullanıcı (Rol)</th>
+                  <th data-sutun="tur" class="siralanabilir">Tür</th>
+                  <th data-sutun="istek" class="siralanabilir">İstek (Kaynak / Slot)</th>
+                  <th data-sutun="varis_ms" class="siralanabilir sayi">Varış (ms)</th>
+                  <th data-sutun="islem_ms" class="siralanabilir sayi">İşlem (ms)</th>
+                  <th data-sutun="baslama_ms" class="siralanabilir sayi">Başlama (ms)</th>
+                  <th data-sutun="bitis_ms" class="siralanabilir sayi">Bitiş (ms)</th>
+                  <th data-sutun="bekleme_ms" class="siralanabilir sayi">Bekleme (ms)</th>
+                  <th data-sutun="isci" class="siralanabilir sayi">Son İşçi</th>
+                  <th data-sutun="durum" class="siralanabilir">Sonuç / Hata Kodu</th>
+                </tr>
+              </thead>
+              <tbody id="talep-tablosu-govde"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <section id="gorunum-karsilastir" class="panel gorunum tam-boy-panel gizli">
+        <div class="panel-baslik">
+          <div class="panel-baslik-sol">
+            <h2>Dört Politika Karşılaştırması (FCFS, SJF, ONCELIK, RR)</h2>
+            <span class="ipucu-metin">Kartlara tıklayarak ilgili politikaya geçebilir, satırlara tıklayarak simülasyonda talebi inceleyebilirsiniz.</span>
+          </div>
+          <div class="karsilastir-araclar">
+            <label class="onay-etiket">
+              <input type="checkbox" id="chk-yalniz-degisen" />
+              Yalnızca sonucu politikaya göre değişen talepleri göster
+            </label>
+            <button id="btn-karsilastir-yenile" class="dugme ikincil" type="button">Yeniden Karşılaştır</button>
+          </div>
+        </div>
+
+        <div class="karsilastir-ust">
+          <div id="karsilastir-ozet-izgara" class="karsilastir-ozet-izgara"></div>
+        </div>
+
+        <div class="tablo-sarmal">
+          <table class="veri-tablosu" id="karsilastir-tablosu">
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Kullanıcı (Rol)</th>
+                <th>Tür ve İstek</th>
+                <th class="sayi">Varış / İşlem</th>
+                <th>FCFS (bekleme/bitiş)</th>
+                <th>SJF (bekleme/bitiş)</th>
+                <th>ONCELIK (bekleme/bitiş)</th>
+                <th>RR (bekleme/bitiş)</th>
+                <th>Durum Değişimi</th>
+              </tr>
+            </thead>
+            <tbody id="karsilastir-tablosu-govde"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="gorunum-canli" class="panel gorunum tam-boy-panel gizli">
+        <div class="canli-ust-cubuk">
+          <div class="canli-sol-kontroller">
+            <button id="btn-canli-baslat" class="dugme birincil" type="button">Canlı Modu Başlat</button>
+            <button id="btn-canli-coklu" class="dugme vurgu" type="button" title="Kabul sayısının çalıştırmadan çalıştırmaya değişebildiğini görmek için 5 kez art arda çalıştırır">
+              5 Kez Art Arda Çalıştır
+            </button>
+            <button id="btn-canli-gunluk-indir" class="dugme ikincil" type="button" disabled>gunluk.jsonl İndir</button>
+          </div>
+
+          <div class="canli-ilerleme-kutu">
+            <div class="ilerleme-ust">
+              <span id="canli-durum-metni">Canlı mod başlatılmaya hazır.</span>
+              <strong><span id="canli-islenen">0</span> / <span id="canli-toplam">0</span> talep - <span id="canli-gecen-sure">0.0</span> ms</strong>
+            </div>
+            <div class="ilerleme-cubuk-dis">
+              <div id="canli-ilerleme-ic" class="ilerleme-cubuk-ic" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div id="canli-replay-kutu" class="canli-replay-kutu">
+            <span class="replay-etiket">Replay Tutarlılığı (K9-5):</span>
+            <strong id="canli-replay-sonuc">Henüz çalıştırılmadı</strong>
+          </div>
+        </div>
+
+        <div class="canli-iki-sutun">
+          <div class="canli-sutun">
+            <h3 class="alt-baslik">İşlem Günlüğü (<code>gunluk.jsonl</code> - <code>sira</code> sırasıyla)</h3>
+            <div class="tablo-sarmal">
+              <table class="veri-tablosu">
+                <thead>
+                  <tr>
+                    <th class="sayi">Sıra</th>
+                    <th class="sayi">Talep No</th>
+                    <th class="sayi">İşçi Parçacığı</th>
+                    <th>Kullanıcı</th>
+                    <th>Tür ve İstek</th>
+                    <th class="sayi">İşlem (ms)</th>
+                    <th>Durum / Kod</th>
+                  </tr>
+                </thead>
+                <tbody id="canli-gunluk-govde">
+                  <tr><td colspan="7" class="bos-mesaj">Canlı modu başlattığınızda işlem günlüğü burada görünecektir.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="canli-sutun">
+            <div class="gecmis-baslik-satir">
+              <h3 class="alt-baslik">Ardışık Çalıştırma Geçmişi (Kabul Sayısı Değişimi)</h3>
+              <button id="btn-canli-gecmis-temizle" class="dugme-mini" type="button">Geçmişi Temizle</button>
+            </div>
+            <div class="tablo-sarmal">
+              <table class="veri-tablosu">
+                <thead>
+                  <tr>
+                    <th class="sayi">Tur</th>
+                    <th>Senaryo</th>
+                    <th class="sayi">İşçi</th>
+                    <th class="sayi">Süre (ms)</th>
+                    <th class="sayi">TAMAM</th>
+                    <th class="sayi">RED</th>
+                    <th>Replay (K9-5)</th>
+                  </tr>
+                </thead>
+                <tbody id="canli-gecmis-govde">
+                  <tr><td colspan="7" class="bos-mesaj">Art arda çalıştırmaların kabul/red sayıları ve replay sonuçları burada listelenir.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="dosya-arka-plan" class="cekmeceli-arka-plan gizli"></div>
+  <aside id="dosya-cekmece" class="dosya-cekmece gizli" aria-label="Başlangıç ve Talep Dosyaları Düzenleyici">
+    <div class="cekmece-baslik">
+      <div>
+        <h2>Başlangıç ve Talep Dosyaları</h2>
+        <p>Dosyadan yükleyebilir veya JSON / JSONL içeriğini doğrudan düzenleyip çalıştırabilirsiniz.</p>
+      </div>
+      <button id="btn-dosya-kapat" class="dugme ikincil" type="button">Kapat</button>
+    </div>
+
+    <div class="cekmece-govde">
+      <div class="editor-bolum">
+        <div class="editor-ust">
+          <label for="txt-baslangic"><strong>1. Başlangıç Dosyası</strong> (<code>baslangic.json</code>)</label>
+          <label class="dosya-yukle-etiket">
+            Dosya Seç
+            <input type="file" id="file-baslangic" accept=".json,application/json" hidden />
+          </label>
+        </div>
+        <textarea id="txt-baslangic" spellcheck="false" rows="8"></textarea>
+      </div>
+
+      <div class="editor-bolum">
+        <div class="editor-ust">
+          <label for="txt-talepler"><strong>2. Talep Dosyası</strong> (<code>talepler.jsonl</code> - her satır bir talep)</label>
+          <label class="dosya-yukle-etiket">
+            Dosya Seç
+            <input type="file" id="file-talepler" accept=".jsonl,.json,.txt" hidden />
+          </label>
+        </div>
+        <textarea id="txt-talepler" spellcheck="false" rows="12"></textarea>
+      </div>
+
+      <div id="editor-hata" class="editor-hata gizli"></div>
+    </div>
+
+    <div class="cekmece-alt">
+      <button id="btn-editor-sifirla" class="dugme ikincil" type="button">Varsayılana Dön</button>
+      <button id="btn-editor-uygula" class="dugme birincil" type="button">Uygula ve Simüle Et</button>
+    </div>
+  </aside>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/durum.js"></script>
+  <script src="/js/cizelge.js"></script>
+  <script src="/js/gezinme.js"></script>
+  <script src="/js/tablo.js"></script>
+  <script src="/js/karsilastir.js"></script>
+  <script src="/js/canli.js"></script>
+</body>
+</html>

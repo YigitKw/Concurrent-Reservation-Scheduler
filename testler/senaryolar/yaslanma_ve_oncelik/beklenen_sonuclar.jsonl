@@ -1,0 +1,5 @@
+{"no":1,"isci":1,"baslama_ms":0,"bitis_ms":120,"bekleme_ms":0,"durum":"TAMAM"}
+{"no":2,"isci":1,"baslama_ms":125,"bitis_ms":145,"bekleme_ms":125,"durum":"TAMAM"}
+{"no":3,"isci":1,"baslama_ms":175,"bitis_ms":190,"bekleme_ms":165,"durum":"RED","kod":"BULUNAMADI"}
+{"no":4,"isci":1,"baslama_ms":150,"bitis_ms":170,"bekleme_ms":30,"durum":"RED","kod":"SLOT_DOLU"}
+{"ozet":{"toplam_sure_ms":190,"toplam_bekleme_ms":320,"en_uzun_bekleme_ms":165,"baglam_degisimi":3,"tamam":2,"red":2}}

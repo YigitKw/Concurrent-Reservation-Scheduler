@@ -1,0 +1,13 @@
+{"no":1,"isci":1,"baslama_ms":0,"bitis_ms":10,"bekleme_ms":0,"durum":"TAMAM"}
+{"no":2,"isci":2,"baslama_ms":0,"bitis_ms":10,"bekleme_ms":0,"durum":"RED","kod":"SLOT_DOLU"}
+{"no":3,"isci":3,"baslama_ms":2,"bitis_ms":12,"bekleme_ms":0,"durum":"RED","kod":"SLOT_DOLU"}
+{"no":4,"isci":4,"baslama_ms":4,"bitis_ms":14,"bekleme_ms":0,"durum":"RED","kod":"SLOT_DOLU"}
+{"no":5,"isci":1,"baslama_ms":12,"bitis_ms":22,"bekleme_ms":7,"durum":"TAMAM"}
+{"no":6,"isci":2,"baslama_ms":12,"bitis_ms":22,"bekleme_ms":6,"durum":"RED","kod":"SLOT_DOLU"}
+{"no":7,"isci":3,"baslama_ms":14,"bitis_ms":24,"bekleme_ms":6,"durum":"RED","kod":"SLOT_DOLU"}
+{"no":8,"isci":4,"baslama_ms":16,"bitis_ms":26,"bekleme_ms":6,"durum":"RED","kod":"SLOT_DOLU"}
+{"no":9,"isci":1,"baslama_ms":24,"bitis_ms":34,"bekleme_ms":12,"durum":"TAMAM"}
+{"no":10,"isci":2,"baslama_ms":24,"bitis_ms":34,"bekleme_ms":10,"durum":"RED","kod":"SLOT_DOLU"}
+{"no":11,"isci":3,"baslama_ms":26,"bitis_ms":36,"bekleme_ms":10,"durum":"RED","kod":"SLOT_DOLU"}
+{"no":12,"isci":4,"baslama_ms":28,"bitis_ms":38,"bekleme_ms":10,"durum":"RED","kod":"SLOT_DOLU"}
+{"ozet":{"toplam_sure_ms":38,"toplam_bekleme_ms":67,"en_uzun_bekleme_ms":12,"baglam_degisimi":8,"tamam":3,"red":9}}

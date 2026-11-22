@@ -1,0 +1,4 @@
+{"politika":"RR","isci_sayisi":3,"kuantum_ms":15,"baglam_ms":3,"yaslanma_ms":40,
+"roller":{"OGRENCI":{"oncelik":1,"kota":2},"ARASTIRMACI":{"oncelik":2,"kota":4},"TEKNISYEN":{"oncelik":3,"kota":6}},
+"kaynaklar":[{"id":"ODA-1","slot_sayisi":4},{"id":"ODA-2","slot_sayisi":3},{"id":"LAB-1","slot_sayisi":3},{"id":"GPU-1","slot_sayisi":4}],
+"kullanicilar":[{"id":"u1","rol":"OGRENCI"},{"id":"u2","rol":"OGRENCI"},{"id":"u3","rol":"OGRENCI"},{"id":"u4","rol":"ARASTIRMACI"},{"id":"u5","rol":"ARASTIRMACI"},{"id":"u6","rol":"TEKNISYEN"}]}

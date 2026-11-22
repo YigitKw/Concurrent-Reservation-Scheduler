@@ -1,0 +1,12 @@
+{"varis_ms":0,"islem_ms":10,"tur":"paket","kullanici":"u4","kalemler":[{"kaynak":"ODA-1","slot":1},{"kaynak":"ODA-1","slot":2},{"kaynak":"LAB-1","slot":1}]}
+{"varis_ms":0,"islem_ms":10,"tur":"rezervasyon","kullanici":"u1","kaynak":"ODA-1","slot":1}
+{"varis_ms":2,"islem_ms":10,"tur":"rezervasyon","kullanici":"u2","kaynak":"ODA-1","slot":2}
+{"varis_ms":4,"islem_ms":10,"tur":"rezervasyon","kullanici":"u3","kaynak":"LAB-1","slot":1}
+{"varis_ms":5,"islem_ms":10,"tur":"paket","kullanici":"u5","kalemler":[{"kaynak":"ODA-1","slot":3},{"kaynak":"ODA-1","slot":4},{"kaynak":"LAB-1","slot":2}]}
+{"varis_ms":6,"islem_ms":10,"tur":"rezervasyon","kullanici":"u1","kaynak":"ODA-1","slot":3}
+{"varis_ms":8,"islem_ms":10,"tur":"rezervasyon","kullanici":"u2","kaynak":"ODA-1","slot":4}
+{"varis_ms":10,"islem_ms":10,"tur":"rezervasyon","kullanici":"u3","kaynak":"LAB-1","slot":2}
+{"varis_ms":12,"islem_ms":10,"tur":"paket","kullanici":"u4","kalemler":[{"kaynak":"GPU-1","slot":1},{"kaynak":"GPU-1","slot":2},{"kaynak":"LAB-1","slot":3}]}
+{"varis_ms":14,"islem_ms":10,"tur":"rezervasyon","kullanici":"u3","kaynak":"GPU-1","slot":1}
+{"varis_ms":16,"islem_ms":10,"tur":"rezervasyon","kullanici":"u3","kaynak":"GPU-1","slot":2}
+{"varis_ms":18,"islem_ms":10,"tur":"rezervasyon","kullanici":"u5","kaynak":"LAB-1","slot":3}
